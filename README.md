@@ -503,3 +503,4 @@ Honest platform notes:
 - The app has no email verification, so on a public address anyone can register an account;
   accounts are fully isolated from each other (per-account data + scrypt password hashes +
   HttpOnly session cookie + rate-limited login/register), and nothing is auto-sent.
+"# AI_agent_for_job_new" 
