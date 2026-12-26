@@ -1,3 +1,4 @@
+import { FloatingLoader } from "@/components/ui/floating-loader";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -22,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CircularLoading, Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/layout/page-header";
 import { useToast } from "@/context/toast";
@@ -189,6 +190,7 @@ export function AssistantPage() {
 
   return (
     <div className="space-y-6">
+      {(generating || savingPdf !== null) && <FloatingLoader label={t("Generating…")} />}
       <PageHeader
         eyebrow={t("Apply")}
         title={t("AI Application Assistant")}
@@ -208,7 +210,7 @@ export function AssistantPage() {
                   {t("Job")}
                 </p>
                 {loadingJobs ? (
-                  <Skeleton className="h-10 rounded-lg" />
+                  <div><CircularLoading label={t("Loading")} /><Skeleton className="h-10 rounded-lg" /></div>
                 ) : jobsError ? (
                   <div className="space-y-1.5">
                     <Select value="" disabled aria-label={t("Job")}>

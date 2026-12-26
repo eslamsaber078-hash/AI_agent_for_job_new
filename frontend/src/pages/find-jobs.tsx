@@ -17,7 +17,7 @@ import { useI18n } from "@/context/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CircularLoading, JobCardSkeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -317,9 +317,8 @@ export function FindJobsPage() {
   const showImport = importOpen || importing !== null || importLog.length > 0;
 
   return (
-    <div className="animate-fade-in space-y-5">
+    <div className="space-y-4">
       <PageHeader
-        eyebrow={t("Job database")}
         title={t("Find Jobs")}
         description={
           total === null
@@ -356,10 +355,10 @@ export function FindJobsPage() {
       />
 
       <Card>
-        <CardHeader className="flex-row flex-wrap items-start justify-between gap-3 space-y-0 pb-4">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 p-3">
           <div className="min-w-0 space-y-1.5">
             <CardTitle>{t("Import jobs")}</CardTitle>
-            <CardDescription>
+            <CardDescription className={showImport ? "" : "hidden"}>
               {showImport
                 ? t("Press a site to import it alone, or a region button to import every site covering that region. The number is how many live postings that site has given you so far.")
                 : t("{n} sites to pull from — press a region to import it all at once, or open the list to choose a single site", { n: sites.length || "…" })}
@@ -467,20 +466,7 @@ export function FindJobsPage() {
           )}
           {importProgress && (
             <div className="rounded-xl border border-border/70 bg-muted/30 p-3">
-              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                <span className="truncate">
-                  {t("Importing from {label} — site {done} of {total}", { label: importProgress.label, done: importProgress.done, total: importProgress.total })}
-                </span>
-                <span className="shrink-0 font-semibold text-foreground">
-                  {importProgress.total ? Math.round((importProgress.done / importProgress.total) * 100) : 0}%
-                </span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
-                  style={{ width: `${importProgress.total ? (importProgress.done / importProgress.total) * 100 : 0}%` }}
-                />
-              </div>
+              <CircularLoading label={t("Importing from {label} — site {done} of {total}", { label: importProgress.label, done: importProgress.done, total: importProgress.total })} progress={importProgress.total > 0 ? importProgress.done / importProgress.total * 100 : undefined} />
             </div>
           )}
 
@@ -518,7 +504,7 @@ export function FindJobsPage() {
       </Card>
 
       <Card>
-        <CardContent className="space-y-4 p-4 sm:p-5">
+        <CardContent className="space-y-3 p-3 sm:p-4">
           {/* Every field is labelled above itself, so the card needs no title row of its
               own — that line only pushed the jobs another screen further down. */}
           <h2 className="sr-only">{t("Filters")}</h2>
@@ -606,8 +592,11 @@ export function FindJobsPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-xl" />)}
+        <div aria-busy="true">
+          <CircularLoading label={t("Loading")} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => <JobCardSkeleton key={i} />)}
+          </div>
         </div>
       ) : error && items.length === 0 ? (
         <ErrorState message={error} onRetry={load} />

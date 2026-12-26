@@ -1,3 +1,4 @@
+import { CircularLoading, Skeleton } from "@/components/ui/skeleton";
 import { Suspense, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -12,8 +13,9 @@ function PageGap() {
   const { t } = useI18n();
   return (
     <div className="space-y-3 py-2" aria-busy="true" aria-label={t("Loading this page")}>
+      <CircularLoading label={t("Loading this page")} />
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-16 animate-pulse rounded-xl border bg-muted/30" />
+        <Skeleton key={i} className="h-16 rounded-xl" />
       ))}
     </div>
   );
@@ -23,7 +25,7 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
   return (
-    <div className="flex min-h-screen lg:m-3 lg:min-h-[calc(100vh-1.5rem)] lg:rounded-[20px] lg:border lg:bg-card lg:shadow-lift">
+    <div className="flex min-h-screen bg-background">
       <TopProgress />
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
